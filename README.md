@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Majed Islamic Companion
+
+An interactive Islamic companion web application built with **Next.js**, **TypeScript**, **Tailwind CSS**, **shadcn/ui**, and **Framer Motion** for quick learning and exhibition use.
+
+## Features
+
+- **Namaz Posture Guide:** Step-by-step prayer posture walkthroughs (`NamazPostureFigure`) with prayer selection (*Fajr, Dhuhr, Asr, Maghrib, Isha*), auto-play, audience modes (*Kid, Teen, Elder*), and posture/Prophet quizzes.
+- **Rabbana Duas Slider:** Browse all 40 Quranic *Rabbana* supplications with Arabic script, transliteration, English and Urdu meanings, finger touch/pointer drag sliding, and next/previous controls.
+- **Halal & Haram Guide:** Clear examples and explanations filtered by *All*, *Halal*, or *Haram*.
+- **Zakat Calculator:** Supports multiple currencies (*INR, OMR, PKR, BDT, USD, EUR*), automatic gold or silver *Nisab* calculation, 2.5% Zakat calculation, and summary sharing.
+- **Community Outreach:** Highlights community welfare, education, and health initiatives.
 
 ## Getting Started
 
-First, run the development server:
+Install dependencies and run the development server:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 in your browser to view the app.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Project Structure
+app/ — Next.js App Router pages, layout, and global styles
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+components/ — UI components and posture figures
 
-## Learn More
+data/ — Namaz step data
 
-To learn more about Next.js, take a look at the following resources:
+lib/ — Zakat calculation, voice guidance, and utility helpers
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Author
+Abdur Rahmaan — LinkedIn · GitHub
