@@ -3,7 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { NamazPostureId } from "@/data/namaz-steps";
-import { AccessibilityMode } from "@/lib/voice";
+type AccessibilityMode = "kid" | "standard" | "elder";
 
 interface NamazPostureFigureProps {
   posture: NamazPostureId;
