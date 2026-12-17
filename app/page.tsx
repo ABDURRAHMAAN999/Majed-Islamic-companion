@@ -26,6 +26,8 @@ import {
   Sunset,
   Moon,
   Languages,
+  HelpCircle,
+  Trophy,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -33,6 +35,11 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { calculateZakat, parseZakatFromText } from "@/lib/zakat";
 import { NAMAZ_STEPS, NamazPostureId } from "@/data/namaz-steps";
+import {
+  ISLAMIC_QUIZ_BANK,
+  QUIZ_TOPICS,
+  QuizTopicKey,
+} from "@/data/islamic-quiz";
 import { AudienceMode, speakGuidance, stopGuidance } from "@/lib/voice";
 import { NamazPostureFigure } from "@/components/ui/NamazPostureFigure";
 
@@ -40,6 +47,7 @@ export type CurrencyCode = "INR" | "OMR" | "PKR" | "BDT" | "USD" | "EUR";
 export type NisabMetal = "gold" | "silver";
 export type PrayerKey = "fajr" | "dhuhr" | "asr" | "maghrib" | "isha";
 export type DuaMeaningLang = "en" | "ur";
+export type SectionTab = "salah" | "duas" | "quiz" | "halal" | "zakat" | "community";
 
 const HALAL_IMAGE_URL = "https://img.icons8.com/fluent/1200/halal-sign.jpg";
 const HARAM_IMAGE_URL =
@@ -540,49 +548,6 @@ const RABBANA_DUAS: RabbanaDuaItem[] = [
   },
 ];
 
-interface TeenProphetQuizQuestion {
-  question: string;
-  duaSnippet: string;
-  answer: string;
-  options: string[];
-  hint: string;
-}
-
-const TEEN_PROPHET_DUA_QUIZ: TeenProphetQuizQuestion[] = [
-  {
-    question: "Which Prophet recited this dua after raising the foundations of the Ka'bah?",
-    duaSnippet: "رَبَّنَا تَقَبَّلۡ مِنَّآۖ إِنَّكَ أَنتَ ٱلسَّمِيعُ ٱلۡعَلِيمُ",
-    answer: "Prophet Ibrahim (AS)",
-    options: ["Prophet Ibrahim (AS)", "Prophet Musa (AS)", "Prophet Adam (AS)"],
-    hint: "He prayed with his son Ismail (AS) for acceptance of their work.",
-  },
-  {
-    question: "Which Prophet recited this repentance dua after admitting his mistake in Jannah?",
-    duaSnippet: "رَبَّنَا ظَلَمْنَآ أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا...",
-    answer: "Prophet Adam (AS)",
-    options: ["Prophet Dawud (AS)", "Prophet Adam (AS)", "Prophet Isa (AS)"],
-    hint: "Found in Surah Al-A'raf (7:23).",
-  },
-  {
-    question: "Which Prophet prayed for patience and firm footing against Goliath (Jalut)'s forces?",
-    duaSnippet: "رَبَّنَآ أَفۡرِغۡ عَلَيۡنَا صَبۡرٗا وَثَبِّتۡ أَقۡدَامَنَا وَٱنصُرۡنَا...",
-    answer: "Prophet Dawud (AS)",
-    options: ["Prophet Ibrahim (AS)", "Prophet Dawud (AS)", "Prophet Musa (AS)"],
-    hint: "Mentioned in Surah Al-Baqarah (2:250).",
-  },
-  {
-    question: "Which two Prophets recited this dua together when facing Pharaoh (Firawn)?",
-    duaSnippet: "رَبَّنَآ إِنَّنَا نَخَافُ أَن يَفْرُطَ عَلَيْنَآ أَوْ أَن يَطْغَىٰ",
-    answer: "Prophet Musa (AS) & Prophet Harun (AS)",
-    options: [
-      "Prophet Musa (AS) & Prophet Harun (AS)",
-      "Prophet Ibrahim (AS) & Prophet Lut (AS)",
-      "Prophet Adam (AS) & Prophet Nuh (AS)",
-    ],
-    hint: "Found in Surah Taha (20:45).",
-  },
-];
-
 interface HalalHaramItem {
   id: string;
   status: "halal" | "haram";
@@ -643,7 +608,6 @@ interface CommunityInitiative {
   summary: string;
   impact: string;
   imageUrl: string;
-  scene: "relief" | "education" | "health";
 }
 
 const COMMUNITY_INITIATIVES: CommunityInitiative[] = [
@@ -656,7 +620,6 @@ const COMMUNITY_INITIATIVES: CommunityInitiative[] = [
     impact: "Direct relief & family support",
     imageUrl:
       "https://jihkarnataka.org/en/wp-content/uploads/2024/10/WhatsApp-Image-2024-10-23-at-6.08.02-AM.jpeg",
-    scene: "relief",
   },
   {
     id: "education",
@@ -667,7 +630,6 @@ const COMMUNITY_INITIATIVES: CommunityInitiative[] = [
     impact: "Learning & character growth",
     imageUrl:
       "https://tse1.mm.bing.net/th/id/OIP.eVkfs0YQw1RlkagL9Bed2wHaFj?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",
-    scene: "education",
   },
   {
     id: "health",
@@ -678,49 +640,13 @@ const COMMUNITY_INITIATIVES: CommunityInitiative[] = [
     impact: "Accessible care & wellness",
     imageUrl:
       "https://indiatomorrow.net/wp-content/uploads/2026/05/WhatsApp-Image-2026-05-06-at-13.31.38-1068x713.jpeg",
-    scene: "health",
   },
 ];
 
-interface KidsQuizQuestion {
-  question: string;
-  answer: NamazPostureId;
-  options: { id: NamazPostureId; label: string }[];
-}
-
-const KIDS_QUIZ: KidsQuizQuestion[] = [
-  {
-    question: "Which posture has a flat back with hands gripping the knees?",
-    answer: "RUKU",
-    options: [
-      { id: "QIYAM", label: "Qiyam" },
-      { id: "RUKU", label: "Ruku" },
-      { id: "SUJOOD", label: "Sujood" },
-    ],
-  },
-  {
-    question: "In which posture do forehead, nose, palms, knees, and toes touch the mat?",
-    answer: "SUJOOD",
-    options: [
-      { id: "TAKBIR", label: "Takbir" },
-      { id: "TASHAHHUD", label: "Tashahhud" },
-      { id: "SUJOOD", label: "Sujood" },
-    ],
-  },
-  {
-    question: "How do we finish Namaz by turning right and then left?",
-    answer: "SALAAM",
-    options: [
-      { id: "SALAAM", label: "Salaam" },
-      { id: "QIYAM", label: "Qiyam" },
-      { id: "RUKU", label: "Ruku" },
-    ],
-  },
-];
-
-const NAV_SECTIONS: { id: "namaz" | "duas" | "halal" | "zakat" | "community"; label: string }[] = [
-  { id: "namaz", label: "Namaz" },
+const NAV_SECTIONS: { id: SectionTab; label: string }[] = [
+  { id: "salah", label: "Salah" },
   { id: "duas", label: "Rabbana Duas" },
+  { id: "quiz", label: "Quiz" },
   { id: "halal", label: "Halal & Haram" },
   { id: "zakat", label: "Zakat" },
   { id: "community", label: "Community" },
@@ -783,25 +709,32 @@ export default function MajedIslamicExhibitionPage() {
   const [showWelcomeGate, setShowWelcomeGate] = useState<boolean>(true);
   const [audience, setAudience] = useState<AudienceMode>("kid");
 
-  const [activeTab, setActiveTab] = useState<"namaz" | "duas" | "halal" | "zakat" | "community">("namaz");
+  const [activeTab, setActiveTab] = useState<SectionTab>("salah");
   const [prayer, setPrayer] = useState<PrayerKey>("fajr");
   const [halalFilter, setHalalFilter] = useState<"all" | "halal" | "haram">("all");
 
+  // Rabbana Duas state
   const [duaIndex, setDuaIndex] = useState<number>(0);
   const [duaSlideDir, setDuaSlideDir] = useState<number>(1);
   const [duaMeaningLang, setDuaMeaningLang] = useState<DuaMeaningLang>("en");
 
-  // Finger / pointer drag state for sliding Rabbana Dua card
   const dragStartXRef = useRef<number | null>(null);
   const dragStartYRef = useRef<number | null>(null);
   const isHorizontalSwipeRef = useRef<boolean>(false);
   const [dragOffsetX, setDragOffsetX] = useState<number>(0);
   const [isDraggingDua, setIsDraggingDua] = useState<boolean>(false);
 
-  const [teenQuizIndex, setTeenQuizIndex] = useState<number>(0);
-  const [teenQuizScore, setTeenQuizScore] = useState<number>(0);
-  const [teenQuizMessage, setTeenQuizMessage] = useState<string>("");
+  // Dedicated Quiz Section state (audience -> 3 topics -> 20 questions -> final score & top score)
+  const [quizAudienceChosen, setQuizAudienceChosen] = useState<boolean>(false);
+  const [quizTopic, setQuizTopic] = useState<QuizTopicKey>("salah");
+  const [quizStarted, setQuizStarted] = useState<boolean>(false);
+  const [qIndex, setQIndex] = useState<number>(0);
+  const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  const [correctCount, setCorrectCount] = useState<number>(0);
+  const [quizCompleted, setQuizCompleted] = useState<boolean>(false);
+  const [topScores, setTopScores] = useState<Record<string, number>>({});
 
+  // Zakat & Quick Search state
   const [currency, setCurrency] = useState<CurrencyCode>("INR");
   const [nisabMetal, setNisabMetal] = useState<NisabMetal>("gold");
 
@@ -815,20 +748,20 @@ export default function MajedIslamicExhibitionPage() {
   const [goldRatePerGram, setGoldRatePerGram] = useState<number>(initialPreset.goldRatePerGram);
   const [silverRatePerGram, setSilverRatePerGram] = useState<number>(initialPreset.silverRatePerGram);
 
+  // Salah posture step state
   const [stepIndex, setStepIndex] = useState<number>(0);
   const [autoPlay, setAutoPlay] = useState<boolean>(false);
   const [speaking, setSpeaking] = useState<boolean>(false);
-
-  const [quizIndex, setQuizIndex] = useState<number>(0);
-  const [quizScore, setQuizScore] = useState<number>(0);
-  const [quizMessage, setQuizMessage] = useState<string>("");
 
   const activeCurrency = CURRENCY_CONFIGS[currency];
   const activePrayer = PRAYER_GUIDES[prayer];
   const currentStep = NAMAZ_STEPS[stepIndex] ?? NAMAZ_STEPS[0];
   const currentDua = RABBANA_DUAS[duaIndex] ?? RABBANA_DUAS[0];
-  const currentTeenQuiz = TEEN_PROPHET_DUA_QUIZ[teenQuizIndex] ?? TEEN_PROPHET_DUA_QUIZ[0];
-  const currentQuiz = KIDS_QUIZ[quizIndex] ?? KIDS_QUIZ[0];
+
+  const activeQuestions = ISLAMIC_QUIZ_BANK[quizTopic] ?? ISLAMIC_QUIZ_BANK.salah;
+  const currentQuestion = activeQuestions[qIndex] ?? activeQuestions[0];
+  const scoreKey = `${audience}:${quizTopic}`;
+  const currentTopScore = topScores[scoreKey] ?? 0;
 
   const nisabGrams = nisabMetal === "gold" ? GOLD_NISAB_GRAMS : SILVER_NISAB_GRAMS;
   const activeNisabRate = nisabMetal === "gold" ? goldRatePerGram : silverRatePerGram;
@@ -879,7 +812,7 @@ export default function MajedIslamicExhibitionPage() {
         try {
           e.currentTarget.setPointerCapture(e.pointerId);
         } catch {
-          // Ignore if capture isn't supported on synthetic event
+          // Ignore if capture is unsupported
         }
       } else if (Math.abs(dy) > 12) {
         setIsDraggingDua(false);
@@ -912,24 +845,59 @@ export default function MajedIslamicExhibitionPage() {
     }
   }
 
-  function handleTeenQuizAnswer(selectedOption: string) {
-    if (selectedOption === currentTeenQuiz.answer) {
-      setTeenQuizScore((prev) => prev + 1);
-      setTeenQuizMessage(`Correct! ${currentTeenQuiz.answer} recited this dua.`);
-      window.setTimeout(() => {
-        setTeenQuizMessage("");
-        setTeenQuizIndex((prev) => (prev + 1) % TEEN_PROPHET_DUA_QUIZ.length);
-      }, 1200);
-    } else {
-      setTeenQuizMessage(`Not quite — hint: ${currentTeenQuiz.hint}`);
+  function handlePickAudienceForQuiz(level: AudienceMode) {
+    setAudience(level);
+    setQuizAudienceChosen(true);
+    setQuizStarted(false);
+    setQuizCompleted(false);
+    setQIndex(0);
+    setSelectedOption(null);
+    setCorrectCount(0);
+  }
+
+  function handleStartTopicQuiz(topicKey: QuizTopicKey) {
+    setQuizTopic(topicKey);
+    setQuizStarted(true);
+    setQuizCompleted(false);
+    setQIndex(0);
+    setSelectedOption(null);
+    setCorrectCount(0);
+  }
+
+  function handleAnswerQuizOption(optionIdx: number) {
+    if (selectedOption !== null || quizCompleted) return;
+    setSelectedOption(optionIdx);
+
+    const isCorrect = optionIdx === currentQuestion.correctIndex;
+    const nextCorrect = isCorrect ? correctCount + 1 : correctCount;
+    if (isCorrect) {
+      setCorrectCount(nextCorrect);
     }
+
+    window.setTimeout(() => {
+      if (qIndex + 1 < activeQuestions.length) {
+        setQIndex((prev) => prev + 1);
+        setSelectedOption(null);
+      } else {
+        setCorrectCount(nextCorrect);
+        setQuizCompleted(true);
+        setTopScores((prev) => {
+          const prevBest = prev[scoreKey] ?? 0;
+          return {
+            ...prev,
+            [scoreKey]: Math.max(prevBest, nextCorrect),
+          };
+        });
+      }
+    }, 650);
   }
 
   function handleSelectAudience(nextMode: AudienceMode) {
     setAudience(nextMode);
+    setQuizAudienceChosen(true);
     setShowWelcomeGate(false);
     if (nextMode === "kid") {
-      setActiveTab("namaz");
+      setActiveTab("salah");
     }
   }
 
@@ -937,13 +905,13 @@ export default function MajedIslamicExhibitionPage() {
     setPrayer(nextPrayer);
     setStepIndex(0);
     setAutoPlay(true);
-    setPromptFeedback(`Repeating ${PRAYER_GUIDES[nextPrayer].name} full posture tutorial.`);
+    setPromptFeedback(`Repeating ${PRAYER_GUIDES[nextPrayer].name} full Salah posture tutorial.`);
   }
 
   function handleRestartPrayerTutorial() {
     setStepIndex(0);
     setAutoPlay(true);
-    setPromptFeedback(`Restarted full ${activePrayer.name} posture tutorial from Step 1.`);
+    setPromptFeedback(`Restarted full ${activePrayer.name} Salah posture tutorial from Step 1.`);
   }
 
   function handleSelectCurrency(nextCurrency: CurrencyCode) {
@@ -978,7 +946,7 @@ export default function MajedIslamicExhibitionPage() {
     langMode: "arabic" | "english";
     fallbackText?: string;
   } {
-    if (activeTab === "namaz") {
+    if (activeTab === "salah") {
       const modeTip =
         audience === "kid"
           ? currentStep.kidTip
@@ -986,7 +954,7 @@ export default function MajedIslamicExhibitionPage() {
           ? currentStep.elderNote
           : "";
       const fullArabicText = `${activePrayer.arabicName}. ${currentStep.arabic}. ${currentStep.transliteration}.`;
-      const fullFallbackEnglish = `${activePrayer.name}, Step ${currentStep.order}: ${currentStep.name}. ${currentStep.transliteration}. ${currentStep.instruction} ${modeTip}`.trim();
+      const fullFallbackEnglish = `${activePrayer.name} Salah, Step ${currentStep.order}: ${currentStep.name}. ${currentStep.transliteration}. ${currentStep.instruction} ${modeTip}`.trim();
 
       return {
         text: fullArabicText,
@@ -1001,6 +969,13 @@ export default function MajedIslamicExhibitionPage() {
         text: `${currentDua.arabic}. ${currentDua.transliteration}. ${spokenMeaning}`,
         langMode: "arabic",
         fallbackText: `Rabbana Dua ${currentDua.number}. ${currentDua.transliteration}. ${spokenMeaning}`,
+      };
+    }
+
+    if (activeTab === "quiz") {
+      return {
+        text: `${currentQuestion.question}. Options: ${currentQuestion.options.join(", ")}`,
+        langMode: "english",
       };
     }
 
@@ -1062,6 +1037,20 @@ export default function MajedIslamicExhibitionPage() {
     const lower = text.toLowerCase();
     const parsed = parseZakatFromText(text);
 
+    if (lower.includes("quiz")) {
+      setActiveTab("quiz");
+      setQuizAudienceChosen(true);
+      if (lower.includes("prophet") || lower.includes("dua")) {
+        handleStartTopicQuiz("prophets-duas");
+      } else if (lower.includes("quran")) {
+        handleStartTopicQuiz("quranic");
+      } else if (lower.includes("salah") || lower.includes("namaz")) {
+        handleStartTopicQuiz("salah");
+      }
+      setPromptFeedback("Opened Quiz section.");
+      return;
+    }
+
     if (lower.includes("rabbana") || lower.includes("dua") || lower.includes("urdu")) {
       if (lower.includes("urdu")) setDuaMeaningLang("ur");
       setActiveTab("duas");
@@ -1094,14 +1083,14 @@ export default function MajedIslamicExhibitionPage() {
       setPrayer(matchedPrayer);
       setStepIndex(0);
       setAutoPlay(true);
-      setActiveTab("namaz");
-      setPromptFeedback(`Repeating ${PRAYER_GUIDES[matchedPrayer].name} full posture tutorial.`);
+      setActiveTab("salah");
+      setPromptFeedback(`Repeating ${PRAYER_GUIDES[matchedPrayer].name} full Salah posture tutorial.`);
       return;
     }
 
     if (
-      lower.includes("namaz") ||
       lower.includes("salah") ||
+      lower.includes("namaz") ||
       lower.includes("ruku") ||
       lower.includes("sujood") ||
       lower.includes("takbir") ||
@@ -1118,8 +1107,8 @@ export default function MajedIslamicExhibitionPage() {
       if (matchedIdx >= 0) {
         setStepIndex(matchedIdx);
       }
-      setActiveTab("namaz");
-      setPromptFeedback("Switched to the visual Namaz posture guide.");
+      setActiveTab("salah");
+      setPromptFeedback("Switched to the visual Salah posture guide.");
       return;
     }
 
@@ -1159,25 +1148,10 @@ export default function MajedIslamicExhibitionPage() {
     }
   }
 
-  function handleQuizOption(optionId: NamazPostureId) {
-    const stepIdx = NAMAZ_STEPS.findIndex((s) => s.id === optionId);
-    if (stepIdx >= 0) setStepIndex(stepIdx);
-
-    if (optionId === currentQuiz.answer) {
-      setQuizScore((prev) => prev + 1);
-      setQuizMessage("MashAllah! Correct posture!");
-      window.setTimeout(() => {
-        setQuizMessage("");
-        setQuizIndex((prev) => (prev + 1) % KIDS_QUIZ.length);
-      }, 1100);
-    } else {
-      setQuizMessage("Look at the figure above and try again!");
-    }
-  }
-
-  function renderNavIcon(id: "namaz" | "duas" | "halal" | "zakat" | "community") {
-    if (id === "namaz") return <BookOpen className="h-3.5 w-3.5 shrink-0" />;
+  function renderNavIcon(id: SectionTab) {
+    if (id === "salah") return <BookOpen className="h-3.5 w-3.5 shrink-0" />;
     if (id === "duas") return <Sparkles className="h-3.5 w-3.5 shrink-0" />;
+    if (id === "quiz") return <HelpCircle className="h-3.5 w-3.5 shrink-0" />;
     if (id === "halal") return <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />;
     if (id === "zakat") return <Calculator className="h-3.5 w-3.5 shrink-0" />;
     return <Users className="h-3.5 w-3.5 shrink-0" />;
@@ -1208,7 +1182,7 @@ export default function MajedIslamicExhibitionPage() {
                 Who is using the app today?
               </CardTitle>
               <CardDescription className="text-xs sm:text-sm">
-                Choose your group so we can adjust text size, posture tips, and quizzes.
+                Choose your group so we can adjust text size, Salah tips, and quizzes.
               </CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-3 gap-2">
@@ -1227,7 +1201,7 @@ export default function MajedIslamicExhibitionPage() {
                 className="h-auto flex-col gap-0.5 border-emerald-300 py-3 text-emerald-950 transition hover:bg-emerald-100 hover:brightness-95"
               >
                 <span className="text-sm font-bold sm:text-base">Teen</span>
-                <span className="text-[11px] font-normal text-slate-600">Prophet Quiz & Zakat</span>
+                <span className="text-[11px] font-normal text-slate-600">20-Q Quizzes</span>
               </Button>
               <Button
                 type="button"
@@ -1273,7 +1247,7 @@ export default function MajedIslamicExhibitionPage() {
                   Majed Islamic Companion
                 </h1>
                 <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">
-                  Namaz postures, Rabbana Duas slider, Halal & Haram, Zakat, and community work.
+                  Salah postures, Rabbana Duas slider, 20-question Quizzes, Halal & Haram, Zakat, and community work.
                 </p>
               </div>
             </div>
@@ -1284,7 +1258,7 @@ export default function MajedIslamicExhibitionPage() {
                   <button
                     key={m}
                     type="button"
-                    onClick={() => setAudience(m)}
+                    onClick={() => handlePickAudienceForQuiz(m)}
                     className={
                       audience === m
                         ? "h-8 rounded-md bg-emerald-700 px-3 text-xs font-semibold text-white capitalize transition hover:bg-emerald-800 hover:brightness-95"
@@ -1309,7 +1283,7 @@ export default function MajedIslamicExhibitionPage() {
                 ) : (
                   <>
                     <Volume2 className="h-3.5 w-3.5 shrink-0 text-emerald-700" />
-                    {activeTab === "namaz" || activeTab === "duas" ? "Read (Arabic)" : "Read (English)"}
+                    {activeTab === "salah" || activeTab === "duas" ? "Read (Arabic)" : "Read (English)"}
                   </>
                 )}
               </button>
@@ -1327,7 +1301,7 @@ export default function MajedIslamicExhibitionPage() {
               <Input
                 value={promptInput}
                 onChange={(e) => setPromptInput(e.target.value)}
-                placeholder='Try "rabbana duas", "asr namaz", or "15000 rs & 22.5g gold"'
+                placeholder='Try "quiz", "rabbana duas", "asr salah", or "15000 rs & 22.5g gold"'
                 className="h-10 w-full border-emerald-200 pl-9 text-xs transition hover:brightness-95 sm:text-sm focus-visible:ring-emerald-600"
               />
             </div>
@@ -1344,7 +1318,7 @@ export default function MajedIslamicExhibitionPage() {
 
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <span className="font-medium text-slate-500">Quick try:</span>
-            {["Rabbana Duas", "Asr Namaz", "Halal & Haram", "15000 rs & 22.5g gold"].map(
+            {["Quiz", "Rabbana Duas", "Asr Salah", "Halal & Haram", "15000 rs & 22.5g gold"].map(
               (sample) => (
                 <button
                   key={sample}
@@ -1368,19 +1342,16 @@ export default function MajedIslamicExhibitionPage() {
         {/* SECTION 3: CLEAN NON-OVERLAPPING SECTION BAR */}
         <nav
           aria-label="Main sections"
-          className="grid w-full grid-cols-2 gap-2 rounded-2xl border border-emerald-300 bg-emerald-50/90 p-2 sm:grid-cols-5"
+          className="grid w-full grid-cols-2 gap-2 rounded-2xl border border-emerald-300 bg-emerald-50/90 p-2 sm:grid-cols-6"
         >
-          {NAV_SECTIONS.map((sec, idx) => {
+          {NAV_SECTIONS.map((sec) => {
             const isActive = activeTab === sec.id;
-            const isLastOdd = idx === NAV_SECTIONS.length - 1;
             return (
               <button
                 key={sec.id}
                 type="button"
                 onClick={() => setActiveTab(sec.id)}
                 className={`flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-center text-xs font-semibold transition sm:text-sm ${
-                  isLastOdd ? "col-span-2 sm:col-span-1" : "col-span-1"
-                } ${
                   isActive
                     ? "bg-emerald-700 text-white shadow-xs hover:bg-emerald-800 hover:brightness-95"
                     : "border border-emerald-200 bg-white text-emerald-950 hover:bg-emerald-100 hover:brightness-95"
@@ -1396,17 +1367,17 @@ export default function MajedIslamicExhibitionPage() {
         <GreenDivider />
 
         {/* SECTION 4: ACTIVE CONTENT */}
-        {activeTab === "namaz" && (
+        {activeTab === "salah" && (
           <section className="space-y-4">
             <Card className="border-emerald-200 bg-white transition hover:brightness-95">
               <CardContent className="pt-4">
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="text-sm font-semibold text-emerald-950 sm:text-base">
-                      Which prayer do you want to practice?
+                      Which Salah do you want to practice?
                     </p>
                     <p className="text-xs text-slate-600">
-                      Pick Fajr, Dhuhr, Asr, Maghrib, or Isha to repeat the full posture tutorial.
+                      Pick Fajr, Dhuhr, Asr, Maghrib, or Isha to repeat the full Salah posture tutorial.
                     </p>
                   </div>
                   <Button
@@ -1456,7 +1427,7 @@ export default function MajedIslamicExhibitionPage() {
                 <div className="rounded-lg border border-emerald-200/80 bg-emerald-50/70 p-3 text-xs text-emerald-950 transition hover:brightness-95">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <strong className="break-words">
-                      {activePrayer.name}: {activePrayer.rakaatNote}
+                      {activePrayer.name} Salah: {activePrayer.rakaatNote}
                     </strong>
                     <span dir="rtl" className="text-sm font-semibold text-emerald-900">
                       {activePrayer.arabicName}
@@ -1493,7 +1464,7 @@ export default function MajedIslamicExhibitionPage() {
                     variant="outline"
                     className="mb-1 border-emerald-300 bg-emerald-50 text-[11px] text-emerald-900 transition hover:brightness-95"
                   >
-                    {activePrayer.name} · Step {currentStep.order}/{NAMAZ_STEPS.length}
+                    {activePrayer.name} Salah · Step {currentStep.order}/{NAMAZ_STEPS.length}
                   </Badge>
                   <CardTitle className="break-words text-base text-emerald-950 sm:text-lg">
                     {currentStep.name}
@@ -1558,88 +1529,6 @@ export default function MajedIslamicExhibitionPage() {
                     </motion.div>
                   </AnimatePresence>
                 </div>
-
-                <GreenDivider />
-
-                {audience === "kid" && (
-                  <div className="rounded-xl border border-amber-300/80 bg-amber-50/70 p-3.5 transition hover:brightness-95">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="flex items-center gap-1.5 text-xs font-semibold text-amber-950 sm:text-sm">
-                        <Award className="h-4 w-4 shrink-0 text-amber-600" />
-                        Kids Posture Challenge
-                      </span>
-                      <Badge className="bg-emerald-700 text-xs text-white">Score: {quizScore}</Badge>
-                    </div>
-                    <p className="mt-1.5 break-words text-xs font-medium text-slate-900 sm:text-sm">
-                      {currentQuiz.question}
-                    </p>
-                    <div className="mt-2.5 flex flex-wrap gap-2">
-                      {currentQuiz.options.map((opt) => (
-                        <Button
-                          key={opt.id}
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleQuizOption(opt.id)}
-                          className="h-9 border-amber-300 bg-white px-3 text-xs transition hover:bg-amber-100 hover:brightness-95"
-                        >
-                          {opt.label}
-                        </Button>
-                      ))}
-                    </div>
-                    {quizMessage && (
-                      <p className="mt-2 text-xs font-semibold text-emerald-800">
-                        {quizMessage}
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                {audience === "teen" && (
-                  <div className="rounded-xl border border-emerald-300 bg-emerald-50/60 p-3.5 transition hover:brightness-95 sm:p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-950 sm:text-sm">
-                        <Award className="h-4 w-4 shrink-0 text-emerald-700" />
-                        Teen Quiz: Prophets & Their Duas ({teenQuizIndex + 1}/{TEEN_PROPHET_DUA_QUIZ.length})
-                      </span>
-                      <Badge className="bg-emerald-700 text-xs text-white">
-                        Score: {teenQuizScore}
-                      </Badge>
-                    </div>
-
-                    <p className="mt-2 break-words text-xs font-semibold text-slate-900 sm:text-sm">
-                      {currentTeenQuiz.question}
-                    </p>
-
-                    <p
-                      dir="rtl"
-                      className="mt-2 break-words rounded-lg border border-emerald-200 bg-white px-3 py-2 text-center text-base font-bold text-emerald-950 sm:text-lg"
-                    >
-                      {currentTeenQuiz.duaSnippet}
-                    </p>
-
-                    <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                      {currentTeenQuiz.options.map((opt) => (
-                        <Button
-                          key={opt}
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleTeenQuizAnswer(opt)}
-                          className="h-auto min-h-9 w-full whitespace-normal border-emerald-300 bg-white px-3 py-2 text-left text-xs font-medium text-emerald-950 transition hover:bg-emerald-100 hover:brightness-95 sm:w-auto sm:text-sm"
-                        >
-                          {opt}
-                        </Button>
-                      ))}
-                    </div>
-
-                    {teenQuizMessage && (
-                      <p className="mt-2.5 break-words text-xs font-semibold text-emerald-800 sm:text-sm">
-                        {teenQuizMessage}
-                      </p>
-                    )}
-                  </div>
-                )}
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <Button
@@ -1730,7 +1619,6 @@ export default function MajedIslamicExhibitionPage() {
               </CardHeader>
 
               <CardContent className="space-y-4">
-                {/* Finger-draggable / touch-slidable dua card */}
                 <div
                   onPointerDown={handleDuaPointerDown}
                   onPointerMove={handleDuaPointerMove}
@@ -1856,6 +1744,248 @@ export default function MajedIslamicExhibitionPage() {
                     <ChevronRight className="h-4 w-4 shrink-0" />
                   </Button>
                 </div>
+              </CardContent>
+            </Card>
+          </section>
+        )}
+
+        {/* NEW QUIZ SECTION: Audience -> 3 Topics (20 Qs each) -> Final Score & Top Score */}
+        {activeTab === "quiz" && (
+          <section className="space-y-4">
+            <Card className="border-emerald-200 bg-white transition hover:brightness-95">
+              <CardHeader>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Badge className="bg-emerald-700 text-xs text-white">
+                    Islamic Quiz Arena · 20 Questions Per Topic
+                  </Badge>
+                  <Badge
+                    variant="outline"
+                    className="border-amber-300 bg-amber-50 text-xs text-amber-950"
+                  >
+                    Top Score: {currentTopScore} / {activeQuestions.length}
+                  </Badge>
+                </div>
+                <CardTitle className="mt-1 text-lg text-emerald-950 sm:text-xl">
+                  1. Choose Who Is Taking the Quiz
+                </CardTitle>
+                <CardDescription className="text-xs sm:text-sm">
+                  Select Kids, Teens, or Elders below to reveal the 3 quiz topics.
+                </CardDescription>
+              </CardHeader>
+
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      { key: "kid", label: "For Kids", sub: "Simple & friendly" },
+                      { key: "teen", label: "For Teens", sub: "Challenge mode" },
+                      { key: "elder", label: "For Elders", sub: "Clear & steady" },
+                    ] as const
+                  ).map((grp) => {
+                    const active = quizAudienceChosen && audience === grp.key;
+                    return (
+                      <button
+                        key={grp.key}
+                        type="button"
+                        onClick={() => handlePickAudienceForQuiz(grp.key)}
+                        className={
+                          active
+                            ? "flex flex-col items-center rounded-xl bg-emerald-700 p-3 text-center text-white shadow-xs transition hover:bg-emerald-800 hover:brightness-95"
+                            : "flex flex-col items-center rounded-xl border border-emerald-300 bg-emerald-50/50 p-3 text-center text-emerald-950 transition hover:bg-emerald-100 hover:brightness-95"
+                        }
+                      >
+                        <span className="text-xs font-bold sm:text-sm">{grp.label}</span>
+                        <span
+                          className={`mt-0.5 text-[11px] ${
+                            active ? "text-emerald-100" : "text-slate-600"
+                          }`}
+                        >
+                          {grp.sub}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {quizAudienceChosen && (
+                  <>
+                    <GreenDivider />
+                    <div>
+                      <h3 className="text-sm font-bold text-emerald-950 sm:text-base">
+                        2. Choose a Quiz Topic ({audience.toUpperCase()})
+                      </h3>
+                      <p className="mt-0.5 text-xs text-slate-600">
+                        Each topic has 20 questions. Pick one to start right away.
+                      </p>
+
+                      <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
+                        {QUIZ_TOPICS.map((t) => {
+                          const isSelectedTopic = quizTopic === t.key && quizStarted;
+                          const bestForTopic = topScores[`${audience}:${t.key}`] ?? 0;
+                          return (
+                            <div
+                              key={t.key}
+                              className={`flex flex-col justify-between rounded-xl border p-3.5 transition hover:brightness-95 ${
+                                isSelectedTopic
+                                  ? "border-emerald-600 bg-emerald-50/80"
+                                  : "border-emerald-200 bg-white"
+                              }`}
+                            >
+                              <div>
+                                <div className="flex items-center justify-between gap-2">
+                                  <Badge className="bg-emerald-700 text-[11px] text-white">
+                                    {t.questionCount} Qs
+                                  </Badge>
+                                  <span className="text-[11px] font-semibold text-amber-800">
+                                    Best: {bestForTopic}/{t.questionCount}
+                                  </span>
+                                </div>
+                                <h4 className="mt-2 text-sm font-bold text-emerald-950 sm:text-base">
+                                  {t.title}
+                                </h4>
+                                <p className="mt-1 text-xs text-slate-600">{t.description}</p>
+                              </div>
+
+                              <Button
+                                type="button"
+                                size="sm"
+                                onClick={() => handleStartTopicQuiz(t.key)}
+                                className="mt-3 w-full bg-emerald-700 text-xs font-semibold text-white transition hover:bg-emerald-800 hover:brightness-95"
+                              >
+                                Start {t.shortTitle} Quiz
+                              </Button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {quizStarted && !quizCompleted && (
+                  <>
+                    <GreenDivider />
+                    <div className="rounded-2xl border border-emerald-300 bg-emerald-50/40 p-4 sm:p-5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <Badge className="bg-emerald-700 text-xs text-white">
+                          Question {qIndex + 1} of {activeQuestions.length}
+                        </Badge>
+                        <span className="text-xs font-semibold text-emerald-950">
+                          Correct So Far: {correctCount}
+                        </span>
+                      </div>
+
+                      <h4 className="mt-3 text-base font-bold text-emerald-950 sm:text-lg">
+                        {currentQuestion.question}
+                      </h4>
+
+                      {audience === "kid" && (
+                        <p className="mt-1.5 text-xs text-amber-900">
+                          <strong>Hint:</strong> {currentQuestion.hint}
+                        </p>
+                      )}
+
+                      <div className="mt-3.5 grid grid-cols-1 gap-2.5">
+                        {currentQuestion.options.map((opt, idx) => {
+                          const isPicked = selectedOption === idx;
+                          const isRightAnswer = idx === currentQuestion.correctIndex;
+                          let styleClass =
+                            "border-emerald-200 bg-white text-emerald-950 hover:bg-emerald-100";
+
+                          if (selectedOption !== null) {
+                            if (isRightAnswer) {
+                              styleClass =
+                                "border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-700";
+                            } else if (isPicked) {
+                              styleClass =
+                                "border-rose-600 bg-rose-600 text-white hover:bg-rose-600";
+                            }
+                          }
+
+                          return (
+                            <button
+                              key={opt}
+                              type="button"
+                              disabled={selectedOption !== null}
+                              onClick={() => handleAnswerQuizOption(idx)}
+                              className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left text-xs font-semibold transition sm:text-sm ${styleClass}`}
+                            >
+                              <span>{opt}</span>
+                              {selectedOption !== null && isRightAnswer && (
+                                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {selectedOption !== null && (
+                        <p className="mt-3 rounded-lg border border-emerald-200 bg-white p-2.5 text-xs text-slate-700">
+                          <strong>Note:</strong> {currentQuestion.explanation}
+                        </p>
+                      )}
+                    </div>
+                  </>
+                )}
+
+                {quizCompleted && (
+                  <>
+                    <GreenDivider />
+                    <div className="rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-emerald-900 to-emerald-800 p-5 text-center text-white">
+                      <Trophy className="mx-auto h-9 w-9 text-amber-300" />
+                      <h3 className="mt-2 text-xl font-bold sm:text-2xl">
+                        Quiz Completed!
+                      </h3>
+                      <p className="mt-1 text-xs text-emerald-100 sm:text-sm">
+                        Topic: {QUIZ_TOPICS.find((t) => t.key === quizTopic)?.title} · Level:{" "}
+                        <span className="uppercase">{audience}</span>
+                      </p>
+
+                      <div className="mx-auto mt-4 grid max-w-md grid-cols-2 gap-3">
+                        <div className="rounded-xl bg-white/10 p-3">
+                          <div className="text-[11px] uppercase tracking-wider text-emerald-200">
+                            Correct Answers
+                          </div>
+                          <div className="mt-1 text-2xl font-bold">
+                            {correctCount} / {activeQuestions.length}
+                          </div>
+                        </div>
+                        <div className="rounded-xl bg-white/10 p-3">
+                          <div className="text-[11px] uppercase tracking-wider text-amber-200">
+                            Top Score
+                          </div>
+                          <div className="mt-1 text-2xl font-bold text-amber-300">
+                            {currentTopScore} / {activeQuestions.length}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 flex flex-wrap justify-center gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => handleStartTopicQuiz(quizTopic)}
+                          className="gap-1.5 bg-amber-400 text-xs font-bold text-emerald-950 hover:bg-amber-300"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                          Play Again
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setQuizStarted(false);
+                            setQuizCompleted(false);
+                          }}
+                          className="border-emerald-300 bg-transparent text-xs font-semibold text-white hover:bg-white/10"
+                        >
+                          Choose Another Topic
+                        </Button>
+                      </div>
+                    </div>
+                  </>
+                )}
               </CardContent>
             </Card>
           </section>
